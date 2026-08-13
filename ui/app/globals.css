@@ -2,11 +2,12 @@
 
 /* Single source of truth for the app's palette. */
 :root {
-  --background: #000000;
-  --foreground: #e8e8ea;
-  --muted: #8b8f9a;
-  --surface: #101217;
-  --border: #23262e;
+  /* dark, but blue — a flat #000 read as black in the PR screenshot */
+  --background: #0b1220;
+  --foreground: #e8ecf5;
+  --muted: #93a0b8;
+  --surface: #131c2e;
+  --border: #263149;
   --accent: #ff5722;
 }
 
@@ -17,6 +18,11 @@
   --color-surface: var(--surface);
   --color-border: var(--border);
   --color-accent: var(--accent);
+}
+
+html {
+  /* keeps scrollbars/autofill dark instead of painting white over the blue */
+  color-scheme: dark;
 }
 
 body {
