@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const { dataExtractor } = require('../utils/dataExtractor');
+const { todosRouter } = require('../todos/routes');
 const { ChromaClient } = require('chromadb');
 
 const app = express();
@@ -27,6 +28,8 @@ async function embedText(text: string): Promise<number[]> {
 app.get('/', (req: any, res: any) => {
   res.json({ status: 'ok', service: 'SubSearch API' });
 });
+
+app.use('/todos', todosRouter);
 
 app.get('/status', async (req: any, res: any) => {
   try {
