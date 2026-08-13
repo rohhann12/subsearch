@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const { dataExtractor } = require('../utils/dataExtractor');
+const { createSuggestionCache, DEFAULT_LIMIT, MAX_LIMIT } = require('../utils/autocomplete');
 const { ChromaClient } = require('chromadb');
 
 const app = express();
@@ -10,9 +11,40 @@ app.use(express.json());
 const chroma = new ChromaClient({ path: 'http://chromadb:8000' });
 const COLLECTION = 'reddit_posts';
 
+const SUGGESTION_PAGE_SIZE = 1000;
+const MAX_SUGGESTION_SOURCES = 5000;
+
 async function getOrCreateCollection() {
   return await chroma.getOrCreateCollection({ name: COLLECTION });
 }
+
+async function loadSuggestionSources() {
+  const collection = await getOrCreateCollection();
+  const total = await collection.count();
+  if (!total) return [];
+
+  const wanted = Math.min(total, MAX_SUGGESTION_SOURCES);
+  const sources: any[] = [];
+
+  for (let offset = 0; offset < wanted; offset += SUGGESTION_PAGE_SIZE) {
+    const batch = await collection.get({
+      limit: Math.min(SUGGESTION_PAGE_SIZE, wanted - offset),
+      offset,
+      include: ['metadatas'],
+    });
+
+    const metadatas = batch.metadatas || [];
+    if (!metadatas.length) break;
+
+    for (const meta of metadatas) {
+      if (meta && meta.title) sources.push({ title: meta.title, score: meta.score });
+    }
+  }
+
+  return sources;
+}
+
+const suggestions = createSuggestionCache(loadSuggestionSources);
 
 async function embedText(text: string): Promise<number[]> {
   const res = await fetch('http://embedding-service:8001/embed', {
@@ -67,6 +99,8 @@ app.get('/index', async (req: any, res: any) => {
       documents: posts.map(p => `${p.title} ${p.body}`),
     });
 
+    suggestions.invalidate();
+
     res.json({ indexed: posts.length });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -94,6 +128,23 @@ app.post('/search', async (req: any, res: any) => {
     }));
 
     res.json({ results: hits });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/autocomplete', async (req: any, res: any) => {
+  const raw = req.query.q ?? req.query.query ?? '';
+  const query = typeof raw === 'string' ? raw : '';
+
+  const parsedLimit = parseInt(req.query.limit);
+  const limit = Number.isFinite(parsedLimit)
+    ? Math.max(1, Math.min(parsedLimit, MAX_LIMIT))
+    : DEFAULT_LIMIT;
+
+  try {
+    const index = await suggestions.get();
+    res.json({ query, suggestions: index.suggest(query, limit) });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }

@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* Single source of truth for the app's palette. */
+:root {
+  --background: #000000;
+  --foreground: #e8e8ea;
+  --muted: #8b8f9a;
+  --surface: #101217;
+  --border: #23262e;
+  --accent: #ff5722;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
