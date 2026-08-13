@@ -15,7 +15,11 @@ services:
       - app-network
 
   embedding-service:
-    build: ./embedding-service
+    build:
+      context: ./embedding-service
+      # the file on disk is `DockerFile`; docker only auto-detects `Dockerfile`,
+      # so it has to be named explicitly on case-sensitive filesystems.
+      dockerfile: DockerFile
     container_name: embedding-service
     ports:
       - "8001:8001"
@@ -34,7 +38,12 @@ services:
       - app-network
 
   ui:
-    build: ./ui
+    build:
+      context: ./ui
+      # NEXT_PUBLIC_* is inlined at build time, so it must be passed as a build
+      # arg — the runtime `environment` entry below only covers server-side use.
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:3004
     container_name: ui
     ports:
       - "3000:3000"

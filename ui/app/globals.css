@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* Theme surface colors. `--background` is the single source of truth for the
+   page background — override it here rather than per-component. */
+:root {
+  --background: #0a1a3a;
+  --surface: #12274d;
+  --border: #21406e;
+  --foreground: #edf2fb;
+  --muted: #8fa5c8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
