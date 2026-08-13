@@ -28,6 +28,10 @@ app.get('/', (req: any, res: any) => {
   res.json({ status: 'ok', service: 'SubSearch API' });
 });
 
+app.get('/ping', (req: any, res: any) => {
+  res.json({ pong: true });
+});
+
 app.get('/status', async (req: any, res: any) => {
   try {
     const collection = await getOrCreateCollection();
