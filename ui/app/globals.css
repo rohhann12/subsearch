@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  /* Poppins is loaded by next/font in app/layout.tsx, which exposes --font-poppins. */
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+
+  --color-canvas: #0a0b0e;
+  --color-surface: #131519;
+  --color-raised: #1a1d23;
+  --color-line: #262a32;
+  --color-ink: #e9eaee;
+  --color-muted: #8d93a1;
+  --color-accent: #ff6a45;
+  --color-accent-dim: #2a1610;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-canvas);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-canvas);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-line);
+    border-radius: 9999px;
+  }
+}
