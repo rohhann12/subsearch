@@ -51,3 +51,7 @@ then search:
 POST /search
 { "query": "indie hackers building in public", "limit": 10 }
 ```
+
+---
+
+Deployed on Azure.
